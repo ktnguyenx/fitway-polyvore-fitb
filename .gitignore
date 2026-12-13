@@ -1,0 +1,9 @@
+.env
+data/
+*.pt
+*.pth
+*.parquet
+*.ckpt
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
