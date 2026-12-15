@@ -1,41 +1,41 @@
 # FitWay: Visual Outfit Compatibility Prediction (Polyvore FITB)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktnguyenx/fitway-polyvore-fitb/blob/main/FitWay_Milestone2_Notebook.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktnguyenx/fitway-polyvore-fitb/blob/main/FitWay_Final_Notebook.ipynb)
 
 **Team Members:** Lorraine, Sita, Linh, Rahee, Tiffany
 
-Visual outfit compatibility modeling on the four-choice **Polyvore Outfits Fill-in-the-Blank (FITB)** benchmark (`disjoint` split) using frozen ImageNet ResNet-18 embeddings and a shared MLP compatibility scorer.
+Visual outfit compatibility modeling on the four-choice Polyvore Outfits Fill-in-the-Blank (FITB) benchmark (disjoint split) using frozen visual encoders (ResNet-18 and CLIP ViT-B/32), train-only feature standardization, and a shared MLP compatibility scorer.
 
----
+## Key Results (Final)
+Evaluated on the held-out test split ($N = 15,145$ FITB questions; 4-choice chance $= 25.00\%$):
 
-## Key Results (Milestone 2)
-
-Evaluated on the held-out test split ($N = 15,145$ FITB questions; 4-choice chance = 25.00%):
-
-| Model | Test Loss (CE) | Test Accuracy (Mean ± 95% CI) | Δ vs. Random |
+| Model | Test Loss (CE) | Test Accuracy | vs. Random |
 | :--- | :---: | :---: | :---: |
 | Uniform Random Baseline | 1.3863 | 25.06% | — |
-| Milestone 1 Baseline (Unstandardized ResNet-18 + MLP) | 1.3870 | 25.88% | +0.82 pts |
-| **Milestone 2 Baseline (Standardized ResNet-18 + MLP, 3 Seeds)** | **1.2369** | **43.39% ± 0.79%** | **+18.33 pts** |
+| Unstandardized ResNet-18 + MLP (M1) | 1.3870 | 25.88% | +0.82 pts |
+| Standardized ResNet-18 + MLP, 3 Seeds (M2) | 1.2369 | 43.39% ± 0.79% | +18.33 pts |
+| **Standardized CLIP ViT-B/32 + MLP (Final)** | **1.0072** | **57.28%** | **+32.22 pts** |
 
-* **Validation Peak (E4):** **44.90%** validation accuracy ($N = 3,000$) at Epoch 2 after adding train-only feature standardization.
+![Polyvore FITB Test Accuracy](figures/slide5_results_final.png)
+
+* **Full-Data CLIP Generalization:** Validation accuracy peaked at **57.57%** (Epoch 2, $N = 3,000$) and held-out test accuracy reached **57.28%** (a 0.29-pt gap), confirming clean generalization.
 * **Sanity & Leakage Checks (E1–E5):** Initial loss `1.3974` ($\approx \ln 4$), 32-sample overfit reached `100.0%` accuracy (`0.0002` loss), and shuffled-label control collapsed to `23.43%` validation accuracy.
-* **Data-Size Scaling (E6):** Validation accuracy improved by **+17.43 percentage points** from 10% (`27.47%`) to 100% (`44.90%`) of the training set without plateauing.
-* **Controlled Experiments (E8):** Tested CLIP ViT-B/32 embeddings (+11.0 pts, lowest val loss `1.3351`), unfrozen ResNet-18 `layer4` (+4.0 pts), and a BatchNorm + Dropout MLP head (+1.0 pt) on matched pilot subsets. CLIP is the top priority for full-dataset scaling in the final milestone.
-* **Error Analysis (E9):** Balanced per-class precision/recall/F1 (`0.43–0.44` across all four candidate slots), with high-confidence misclassifications (`81.9%–89.5%`) driven by visually similar distractors.
-
----
+* **Data-Size Scaling (E6):** Validation accuracy improved by **+17.43 pts** from 10% (`27.47%`) to 100% (`44.90%`) of the training set without plateauing.
+* **Controlled Pilot Experiments (E8):** Tested CLIP ViT-B/32 (+11.0 pts), unfrozen ResNet-18 `layer4` (+4.0 pts), and a BatchNorm + Dropout MLP head (+1.0 pt) on matched pilot subsets, motivating our full-dataset CLIP upgrade.
+* **Error Analysis (E9):** Balanced per-class precision/recall/F1 (0.43–0.44 across all four candidate slots), with remaining errors driven by visually similar distractors, subjective ground truth, and mean-pooling over outfit items.
 
 ## Repository Structure
-
 ```text
 fitway-polyvore-fitb/
-├── FitWay_Milestone2_Notebook.ipynb   # Consolidated, reproducible Colab notebook (E1–E9)
-├── FitWay_Milestone2_Report.pdf       # Milestone 2 technical report
+├── FitWay_Final_Notebook.ipynb    # Consolidated, reproducible Colab notebook (ResNet-18 + CLIP)
+├── FitWay_Final_Slides.pdf        # Final presentation deck
+├── FitWay_Milestone2_Report.pdf   # Milestone 2 technical report
 ├── figures/
-│   ├── loss_curves.png                # Full-data training vs. validation loss & accuracy (E4)
-│   ├── learning_curve.png             # Data-size scaling curve (E6)
-│   └── confusion_matrix.png           # Held-out test confusion matrix (E9)
+│   ├── slide5_results_final.png   # Held-out test accuracy comparison (Final)
+│   ├── slide6_failure_case.png    # Representative CLIP test failure case
+│   ├── loss_curves.png            # Full-data training vs. validation loss & accuracy (E4)
+│   ├── learning_curve.png         # Data-size scaling curve (E6)
+│   └── confusion_matrix.png       # Held-out test confusion matrix (E9)
 └── README.md
 ```
 
